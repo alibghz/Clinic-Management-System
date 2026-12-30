@@ -231,9 +231,15 @@ class Patient extends CI_Controller {
 
     $this->load->model('patients');
     $this->patients->load($patient_id);
-    
+
     $this->load->model('patient_doctor');
     $this->patient_doctor->get_by_fkey('patient_id',$patient_id);
+    // SECURITY FIX: only the doctor assigned to this patient (or an admin) may view it
+    if (!$this->bitauth->is_admin() && $this->session->userdata('ba_user_id') != $this->patient_doctor->user_id)
+    {
+      $this->_no_access();
+      return;
+    }
     $doc_info=$this->bitauth->get_user_by_id($this->patient_doctor->user_id);
     
     $data['title'] = 'Patient Ticket';
@@ -268,9 +274,15 @@ class Patient extends CI_Controller {
 
     $this->load->model('patients');
     $this->patients->load($patient_id);
-    
+
     $this->load->model('patient_doctor');
     $this->patient_doctor->get_by_fkey('patient_id',$patient_id);
+    // SECURITY FIX: only the doctor assigned to this patient (or an admin) may view it
+    if (!$this->bitauth->is_admin() && $this->session->userdata('ba_user_id') != $this->patient_doctor->user_id)
+    {
+      $this->_no_access();
+      return;
+    }
     $doc_info=$this->bitauth->get_user_by_id($this->patient_doctor->user_id);
     
     $this->load->model('comments');
